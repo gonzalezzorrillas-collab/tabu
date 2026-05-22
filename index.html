@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TABU – Comidas Rápidas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #111111;
+      --card: #161616;
+      --accent: #e8c547;
+      --accent2: #ff6b2b;
+      --text: #f5f5f0;
+      --muted: #777770;
+      --border: #222222;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(10,10,10,0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-cta {
+      background: var(--accent);
+      color: #000 !important;
+      padding: 0.5rem 1.5rem;
+      font-weight: 800 !important;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(232,197,71,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,197,71,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(232,197,71,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s forwards;
+    }
+
+    .hero-label::before,
+    .hero-label::after {
+      content: '';
+      width: 40px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    .hero h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(5rem, 18vw, 14rem);
+      font-weight: 700;
+      line-height: 0.85;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: var(--text);
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.3s forwards;
+    }
+
+    .hero h1 .accent-line {
+      color: var(--accent);
+      display: block;
+      font-size: 0.35em;
+      letter-spacing: 12px;
+      margin-top: 0.5rem;
+    }
+
+    .hero-desc {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 2rem;
+      max-width: 450px;
+      line-height: 1.9;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s forwards;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.7s forwards;
+    }
+
+    .btn-yellow {
+      background: var(--accent);
+      color: #000;
+      padding: 1rem 2.5rem;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 24px rgba(232,197,71,0.3);
+    }
+
+    .btn-yellow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(232,197,71,0.5);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 1rem 2.5rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hero-stats {
+      display: flex;
+      gap: 4rem;
+      margin-top: 5rem;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.9s forwards;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .stat { text-align: center; }
+
+    .stat-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+
+    /* TICKER */
+    .ticker {
+      overflow: hidden;
+      background: var(--accent);
+      padding: 0.7rem 0;
+    }
+
+    .ticker-inner {
+      display: flex;
+      gap: 2rem;
+      animation: ticker 20s linear infinite;
+      white-space: nowrap;
+      width: max-content;
+    }
+
+    .ticker-inner span {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 4px;
+      color: #000;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* MENU */
+    .section {
+      padding: 7rem 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 30px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .section-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .section-title span { color: var(--accent); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .menu-card {
+      background: var(--bg);
+      transition: background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-card:hover { background: var(--card); }
+
+    .menu-card:hover .menu-img-inner { transform: scale(1.05); }
+
+    .menu-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--card);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .menu-img-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0; left: 0;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .menu-tag {
+      position: absolute;
+      top: 0; left: 0;
+      background: var(--accent);
+      color: #000;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 0.4rem 0.9rem;
+    }
+
+    .menu-info { padding: 1.5rem; }
+
+    .menu-cat {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .menu-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .menu-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+    }
+
+    .menu-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .menu-price {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .menu-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0.5rem 1.3rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .menu-btn:hover {
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* GALLERY */
+    .gallery-section {
+      background: var(--bg2);
+      padding: 7rem 3rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .gallery-inner { max-width: 1200px; margin: 0 auto; }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 240px 240px;
+      gap: 4px;
+      margin-top: 3rem;
+    }
+
+    .gallery-item {
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.3s;
+    }
+
+    .gallery-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.3s;
+      mix-blend-mode: overlay;
+    }
+
+    .gallery-item:hover { transform: scale(1.01); }
+    .gallery-item:hover::after { opacity: 0.2; }
+    .gallery-item:nth-child(1) { grid-row: span 2; font-size: 7rem; }
+
+    /* CONTACT */
+    .contact-section {
+      padding: 7rem 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .contact-box {
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .contact-left {
+      padding: 4rem;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+    }
+
+    .contact-left h2 {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-left h2 span { color: var(--accent); }
+
+    .contact-left p {
+      color: var(--muted);
+      line-height: 1.9;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .contact-details { display: flex; flex-direction: column; gap: 1rem; }
+
+    .contact-detail {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      letter-spacing: 1px;
+    }
+
+    .contact-detail .icon {
+      width: 40px; height: 40px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .contact-right {
+      padding: 4rem;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .contact-right h3 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .whatsapp-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      background: #25d366;
+      color: #fff;
+      padding: 1.2rem 2rem;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.25);
+    }
+
+    .whatsapp-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(37,211,102,0.4);
+    }
+
+    .order-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #050505;
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: var(--accent);
+    }
+
+    .footer-copy {
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .section { padding: 4rem 1.5rem; }
+      .gallery-section { padding: 4rem 1.5rem; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .gallery-item:nth-child(1) { grid-column: span 2; min-height: 220px; font-size: 5rem; }
+      .contact-section { padding: 4rem 1.5rem; }
+      .contact-box { grid-template-columns: 1fr; }
+      .contact-left { border-right: none; border-bottom: 1px solid var(--border); padding: 2rem; }
+      .contact-right { padding: 2rem; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">TABU Santiago G</div>
+    <ul class="nav-links">
+      <li><a href="#inicio">Inicio</a></li>
+      <li><a href="#menu">Menú</a></li>
+      <li><a href="#galeria">Galería</a></li>
+      <li><a href="#contacto" class="nav-cta">Pedir Ya</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div id="inicio" class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-label">⚡ Comidas Rápidas</div>
+    <h1>
+      TABU Santiago G
+      <span class="accent-line">Sabor sin límites</span>
+    </h1>
+    <p class="hero-desc">Salchipapas, hamburguesas y mucho más. El sabor que buscas, listo en minutos. Pide ahora y recíbelo en tu puerta.</p>
+    <div class="hero-btns">
+      <a href="#contacto" class="btn-yellow">Pedir por WhatsApp</a>
+      <a href="#menu" class="btn-ghost">Ver Menú</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Ingredientes frescos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">20′</div>
+        <div class="stat-label">Tiempo de entrega</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">⭐ 5.0</div>
+        <div class="stat-label">Calificación</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker">
+    <div class="ticker-inner">
+      <span>TABU</span><span> ★ </span>
+      <span>SALCHIPAPAS</span><span> ★ </span>
+      <span>HAMBURGUESAS</span><span> ★ </span>
+      <span>COMIDAS RÁPIDAS</span><span> ★ </span>
+      <span>COLOMBIA</span><span> ★ </span>
+      <span>TABU</span><span> ★ </span>
+      <span>SALCHIPAPAS</span><span> ★ </span>
+      <span>HAMBURGUESAS</span><span> ★ </span>
+      <span>COMIDAS RÁPIDAS</span><span> ★ </span>
+      <span>COLOMBIA</span><span> ★ </span>
+    </div>
+  </div>
+
+  <!-- MENÚ -->
+  <div id="menu" class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-label">Nuestras especialidades</div>
+        <h2 class="section-title">El <span>Menú</span></h2>
+      </div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card">
+        <div class="menu-img">
+          <div class="menu-img-inner"><img src="imagenes2/salchipapa.jpg" alt="Salchipapa" /></div>
+          <div class="menu-tag">Popular</div>
+        </div>
+        <div class="menu-info">
+          <p class="menu-cat">Especialidad</p>
+          <p class="menu-name">Salchipapa Clásica</p>
+          <p class="menu-desc">Papas fritas crujientes con salchicha, salsas a elección y toques especiales de la casa.</p>
+          <div class="menu-footer">
+            <span class="menu-price">Consultar</span>
+            <button class="menu-btn" onclick="window.open('https://wa.me/573000000000','_blank')">Pedir</button>
+          </div>
+        </div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-img">
+          <div class="menu-img-inner"><img src="imagenes2/burger.jpg" alt="Burger TABU" /></div>
+          <div class="menu-tag" style="background:#ff6b2b;color:#fff;">Nuevo</div>
+        </div>
+        <div class="menu-info">
+          <p class="menu-cat">Hamburguesas</p>
+          <p class="menu-name">Burger TABU</p>
+          <p class="menu-desc">Carne 100% res, queso derretido, lechuga, tomate y salsa secreta TABU.</p>
+          <div class="menu-footer">
+            <span class="menu-price">Consultar</span>
+            <button class="menu-btn" onclick="window.open('https://wa.me/573000000000','_blank')">Pedir</button>
+          </div>
+        </div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-img">
+          <div class="menu-img-inner"><img src="imagenes2/perro.jpg" alt="Perro Especial" /></div>
+        </div>
+        <div class="menu-info">
+          <p class="menu-cat">Perros</p>
+          <p class="menu-name">Perro Especial</p>
+          <p class="menu-desc">Salchicha jumbo, papas en hilo, queso, salsas y topping especial.</p>
+          <div class="menu-footer">
+            <span class="menu-price">Consultar</span>
+            <button class="menu-btn" onclick="window.open('https://wa.me/573000000000','_blank')">Pedir</button>
+          </div>
+        </div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-img">
+          <div class="menu-img-inner"><img src="imagenes2/combo-tabu.jpg" alt="Combo TABU" /></div>
+        </div>
+        <div class="menu-info">
+          <p class="menu-cat">Combos</p>
+          <p class="menu-name">Combo TABU</p>
+          <p class="menu-desc">Salchipapa + Burger + Bebida. El combo perfecto para saciar el hambre.</p>
+          <div class="menu-footer">
+            <span class="menu-price">Consultar</span>
+            <button class="menu-btn" onclick="window.open('https://wa.me/573000000000','_blank')">Pedir</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALERÍA -->
+  <div id="galeria" class="gallery-section">
+    <div class="gallery-inner">
+      <div class="section-head">
+        <div>
+          <div class="section-label">Nuestro trabajo</div>
+          <h2 class="section-title">Así luce <span>TABU Santiago G</span></h2>
+        </div>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item"><img src="imagenes2/galeria-tabu1.jpg" alt="Galería 1" /></div>
+        <div class="gallery-item"><img src="imagenes2/galeria-tabu2.jpg" alt="Galería 2" /></div>
+        <div class="gallery-item"><img src="imagenes2/galeria-tabu3.jpg" alt="Galería 3" /></div>
+        <div class="gallery-item"><img src="imagenes2/galeria-tabu4.jpg" alt="Galería 4" /></div>
+        <div class="gallery-item"><img src="imagenes2/galeria-tabu5.jpg" alt="Galería 5" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACTO -->
+  <div id="contacto" class="contact-section">
+    <div class="contact-box">
+      <div class="contact-left">
+        <div class="section-label">Escríbenos</div>
+        <h2>¿Listo para <span>pedir?</span></h2>
+        <p>Contáctanos por WhatsApp y recibe tu pedido en la puerta. Rápido, delicioso y sin complicaciones.</p>
+        <div class="contact-details">
+          <div class="contact-detail">
+            <div class="icon">📍</div>
+            <span>Colombia</span>
+          </div>
+          <div class="contact-detail">
+            <div class="icon">🚚</div>
+            <span>Domicilio disponible</span>
+          </div>
+          <div class="contact-detail">
+            <div class="icon">⏰</div>
+            <span>Abierto todos los días</span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-right">
+        <h3>Pide ahora</h3>
+        <a href="https://wa.me/573000000000" class="whatsapp-btn">
+          💬 Pedir por WhatsApp
+        </a>
+        <p class="order-note">Sin comisiones · Respuesta inmediata</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">TABU Santiago G</div>
+    <div class="footer-copy">© 2025 TABU Santiago G Comidas Rápidas. Todos los derechos reservados.</div>
+  </footer>
+
+</body>
+</html>
